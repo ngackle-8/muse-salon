@@ -2,18 +2,22 @@ const hero = document.querySelector(".hero");
 const heroContent = document.querySelector(".hero-content");
 const heroMessage = document.querySelector(".hero-message");
 
-window.addEventListener("scroll", () => {
+let ticking = false;
+
+function updateHero() {
+    if (!hero || !heroContent || !heroMessage) {
+        ticking = false;
+        return;
+    }
 
     const heroHeight = hero.offsetHeight;
     const viewportHeight = window.innerHeight;
-
     const scrollDistance = heroHeight - viewportHeight;
 
     let progress = window.scrollY / scrollDistance;
     progress = Math.max(0, Math.min(progress, 1));
 
-
-    // SCENE 1 — MUSE
+    // SCENE 1 - MUSE
 
     let fadeProgress = (progress - 0.2) / 0.35;
     fadeProgress = Math.max(0, Math.min(fadeProgress, 1));
@@ -27,7 +31,7 @@ window.addEventListener("scroll", () => {
     heroContent.style.opacity = 1 - fadeProgress;
 
 
-    // SCENE 2 — MESSAGE
+    // SCENE 2 - MESSAGE
 
     let messageProgress = (progress - 0.5) / 0.2;
     messageProgress = Math.max(0, Math.min(messageProgress, 1));
@@ -44,9 +48,33 @@ window.addEventListener("scroll", () => {
     heroMessage.style.transform =
         `translateY(${messageY}px)`;
 
-});
+    ticking = false;
+}
+
+function handleScroll() {
+    if (!ticking) {
+        window.requestAnimationFrame(updateHero);
+        ticking = true;
+    }
+}
+
+if (hero && heroContent && heroMessage) {
+    window.addEventListener(
+        "scroll",
+        handleScroll,
+        { passive: true }
+    );
+
+    updateHero();
+}
+
+
+/* =========================================================
+   STYLIST CARD REVEAL
+   ========================================================= */
 
 const stylistCards = document.querySelectorAll(".stylist-card");
+
 const stylistObserver = new IntersectionObserver((entries) => {
 
     entries.forEach((entry) => {
@@ -66,31 +94,57 @@ stylistCards.forEach((card) => {
 });
 
 
+/* =========================================================
+   MOBILE MENU
+   ========================================================= */
+
 const menuButton = document.querySelector(".menu-button");
 const menuClose = document.querySelector(".menu-close");
 const mobileMenu = document.querySelector(".mobile-menu");
 
-menuButton.addEventListener("click", () => {
-    mobileMenu.classList.add("open");
-    document.body.classList.add("menu-open");
-});
+if (menuButton && menuClose && mobileMenu) {
 
-menuClose.addEventListener("click", () => {
-    mobileMenu.classList.remove("open");
-    document.body.classList.remove("menu-open");
-});
+    menuButton.addEventListener("click", () => {
 
-const mobileMenuLinks = document.querySelectorAll(".mobile-menu-links a");
+        mobileMenu.classList.add("open");
+        document.body.classList.add("menu-open");
+
+    });
+
+    menuClose.addEventListener("click", () => {
+
+        mobileMenu.classList.remove("open");
+        document.body.classList.remove("menu-open");
+
+    });
+
+}
+
+
+/* =========================================================
+   MOBILE MENU LINKS
+   ========================================================= */
+
+const mobileMenuLinks =
+    document.querySelectorAll(".mobile-menu-links a");
 
 mobileMenuLinks.forEach((link) => {
 
     link.addEventListener("click", () => {
+
+        if (!mobileMenu) return;
+
         mobileMenu.classList.remove("open");
         document.body.classList.remove("menu-open");
+
     });
 
 });
 
+
+/* =========================================================
+   SECTION HEADING REVEALS
+   ========================================================= */
 
 const sectionHeadings = document.querySelectorAll(
     ".about-heading, .stylists-heading, .services-heading, .book-heading"
@@ -115,18 +169,24 @@ sectionHeadings.forEach((heading) => {
 });
 
 
+/* =========================================================
+   SERVICE ACCORDION
+   ========================================================= */
 
-/* SERVICE ACCORDION */
-
-const serviceGroups = document.querySelectorAll(".service-group");
+const serviceGroups =
+    document.querySelectorAll(".service-group");
 
 serviceGroups.forEach((group) => {
 
-    const button = group.querySelector(".service-item");
+    const button =
+        group.querySelector(".service-item");
+
+    if (!button) return;
 
     button.addEventListener("click", () => {
 
-        const isOpen = group.classList.contains("open");
+        const isOpen =
+            group.classList.contains("open");
 
         serviceGroups.forEach((otherGroup) => {
             otherGroup.classList.remove("open");
@@ -141,7 +201,12 @@ serviceGroups.forEach((group) => {
 });
 
 
-const serviceStylistLinks = document.querySelectorAll(".service-stylists a");
+/* =========================================================
+   SERVICE STYLIST LINKS
+   ========================================================= */
+
+const serviceStylistLinks =
+    document.querySelectorAll(".service-stylists a");
 
 serviceStylistLinks.forEach((link) => {
 
@@ -149,20 +214,20 @@ serviceStylistLinks.forEach((link) => {
 
         event.preventDefault();
 
-        const targetId = link.getAttribute("href");
-        const target = document.querySelector(targetId);
+        const targetId =
+            link.getAttribute("href");
+
+        const target =
+            document.querySelector(targetId);
 
         if (!target) return;
-
 
         serviceGroups.forEach((group) => {
             group.classList.remove("open");
         });
 
-
         target.classList.add("service-target");
         target.classList.add("visible");
-
 
         requestAnimationFrame(() => {
 
