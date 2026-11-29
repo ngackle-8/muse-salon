@@ -1753,3 +1753,32 @@ nav {
         will-change: transform, opacity;
         backface-visibility: hidden;
     }
+
+
+    /* =========================================
+   KEEP FIXED HEADER ATTACHED TO VIEWPORT
+   ========================================= */
+
+.hero {
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
+    contain: none !important;
+    will-change: auto !important;
+}
+
+.hero-sticky {
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
+    contain: none !important;
+    will-change: auto !important;
+}
+
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+}
